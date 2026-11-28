@@ -5,10 +5,8 @@ namespace App\Http\Requests\Guest;
 use App\Enums\AcquaintanceTypesEnum;
 use App\Enums\DietsEnum;
 use App\Http\Requests\FormRequest;
-use App\Models\User;
 use App\Models\Wedding;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 

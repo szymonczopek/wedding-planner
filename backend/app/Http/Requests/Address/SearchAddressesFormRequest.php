@@ -3,10 +3,7 @@
 namespace App\Http\Requests\Address;
 
 use App\Http\Requests\FormRequest;
-use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class SearchAddressesFormRequest extends FormRequest
 {

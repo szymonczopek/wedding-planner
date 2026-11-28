@@ -15,6 +15,7 @@ abstract class FormRequest extends FrameworkFormRequest
             'date' => 'Podaj datę',
             'password.confirmed' => 'Powtórz hasło',
             'required_with' => 'Wypełnij to pole',
+            'acquaintance_type' => 'Uzupełnij Rodzaj znajomości'
         ];
     }
 
@@ -26,6 +27,7 @@ abstract class FormRequest extends FrameworkFormRequest
             'password' => 'hasło',
             'date' => 'data',
             'role' => 'rola',
+            'acquaintance_type' => 'Rodzaj znajomości'
         ];
     }
 }

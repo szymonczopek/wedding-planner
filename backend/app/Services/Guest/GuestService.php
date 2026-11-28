@@ -12,6 +12,7 @@ use App\Models\Guest;
 use App\Models\Wedding;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class GuestService
 {
@@ -76,6 +77,7 @@ class GuestService
     {
         $addressMode = $addressData['address_mode'] ?? null;
         $hasAddress = array_key_exists('address', $addressData);
+        $hasAddressId = array_key_exists('address_id', $addressData);
 
         if ($addressMode === 'new' && $hasAddress) {
             $oldAddress = $guest->address;
@@ -84,31 +86,31 @@ class GuestService
             $guest->address()->associate($newAddress);
             $guest->save();
 
-            if($oldAddress->guests()->doesntExist()) $oldAddress->delete();
+            if ($oldAddress?->guests()->doesntExist()) {
+                $oldAddress->delete();
+            }
 
             return;
-        }
-
-        if ($addressMode === 'edit' && $hasAddress) {
+        } elseif ($addressMode === 'edit' && $hasAddress) {
             $this->updateOrCreateGuestAddress($guest, $addressData['address']);
 
             return;
-        }
-
-        if (array_key_exists('address_id', $addressData)) {
+        } elseif ($addressMode === 'existing' && $hasAddressId) {
             $oldAddress = $guest->address;
 
             $guest->address()->associate($addressData['address_id']);
             $guest->save();
 
-            if($oldAddress->guests()->doesntExist()) $oldAddress->delete();
+            if ($oldAddress?->guests()->doesntExist()) {
+                $oldAddress->delete();
+            }
 
             return;
         }
 
-        if ($hasAddress) {
-            $this->updateOrCreateGuestAddress($guest, $addressData['address']);
-        }
+        throw ValidationException::withMessages([
+            'address_mode' => 'Nieprawidłowy tryb adresu',
+        ]);
     }
 
     /**
@@ -137,18 +139,24 @@ class GuestService
         $first = $request->integer('first', 0);
         $rowsPerPage = $request->integer('rowsPerPage', 15);
         $weddingId = Wedding::selectedWedding();
+        $searchValue = $request->string('searchValue')->toString();
 
         $query = Address::query()
             ->whereHas('guests', fn ($q) => $q
                 ->where('wedding_id', $weddingId)
-                ->whereNull('main_guest_id'));
+                ->whereNull('main_guest_id')
+                ->when(filled($searchValue), function ($q) use ($searchValue) {
+                    $q->tableSearch($searchValue);
+                }));
 
-        $total = (clone $query)->count();
+        $total = $query->count();
 
-        $data = $query
-            ->with(['guests' => fn ($q) => $q
+        $data = $query->with(['guests' => fn ($q) => $q
                 ->where('wedding_id', $weddingId)
                 ->whereNull('main_guest_id')
+                ->when(filled($searchValue), function ($q) use ($searchValue) {
+                    $q->tableSearch($searchValue);
+                })
                 ->with('companion')
                 ->oldest()])
             ->oldest()
@@ -167,15 +175,18 @@ class GuestService
         $first = $request->integer('first', 0);
         $rowsPerPage = $request->integer('rowsPerPage', 15);
         $weddingId = Wedding::selectedWedding();
+        $searchValue = $request->string('searchValue')->toString();
 
         $query = Guest::query()
             ->where('wedding_id', $weddingId)
-            ->whereNull('main_guest_id');
+            ->whereNull('main_guest_id')
+            ->when(filled($searchValue), function ($q) use ($searchValue) {
+                $q->tableSearch($searchValue);
+            });
 
-        $total = (clone $query)->count();
+            $total = $query->count();
 
-        $data = $query
-            ->with(['address', 'companion'])
+            $data = $query->with(['address', 'companion'])
             ->oldest()
             ->skip($first)
             ->take($rowsPerPage)

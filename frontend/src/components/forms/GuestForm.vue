@@ -459,7 +459,7 @@ watch(
         <Checkbox v-model="isCompanion" inputId="guest-companion" binary/>
         <label for="guest-companion">Osoba towarzysząca</label>
       </div>
-      1. Dane
+      Dane
       <div class="form-grid">
         <FormField id="guest-name" label="Imię" :error="errors.name?.[0]">
           <template #default="{ id, invalid }">
@@ -471,7 +471,7 @@ watch(
             <InputText :id="id" v-model="form.surname" type="text" :invalid="invalid" fluid/>
           </template>
         </FormField>
-        <FormField id="guest-acquaintance-type" label="Rodzaj znajomości" :error="errors.acquaintance_type?.[0]">
+        <FormField v-if="!isCompanion" id="guest-acquaintance-type" label="Rodzaj znajomości" :error="errors.acquaintance_type?.[0]">
           <template #default="{ id, invalid }">
             <Select
                 :inputId="id"
@@ -498,42 +498,43 @@ watch(
           </template>
         </FormField>
         <div>
-          2. Strona:
-          <div class="checkbox-item">
-            <RadioButton
-                v-model="form.guest_side"
-                inputId="guest-groom-side"
-                name="groom-guest-side"
-                value="groom"
-            />
-            <label for="guest-groom-side">Gość Pana Młodego</label>
+          <div class='sideRadioButtons' v-if="!isCompanion">
+            Strona:
+            <div class="checkbox-item">
+              <RadioButton
+                  v-model="form.guest_side"
+                  inputId="guest-groom-side"
+                  name="groom-guest-side"
+                  value="groom"
+              />
+              <label for="guest-groom-side">Gość Pana Młodego</label>
+            </div>
+            <div class="checkbox-item">
+              <RadioButton
+                  v-model="form.guest_side"
+                  inputId="guest-bride-side"
+                  name="groom-guest-side"
+                  value="bride"
+              />
+              <label for="guest-bride-side">Gość Panny Młodej</label>
+            </div>
+            <div class="checkbox-item">
+              <RadioButton
+                  v-model="form.guest_side"
+                  inputId="guest-both"
+                  name="groom-guest-side"
+                  value="both"
+              />
+              <label for="guest-both">Gość wspólny</label>
+            </div>
           </div>
-          <div class="checkbox-item">
-            <RadioButton
-                v-model="form.guest_side"
-                inputId="guest-bride-side"
-                name="groom-guest-side"
-                value="bride"
-            />
-            <label for="guest-bride-side">Gość Panny Młodej</label>
-          </div>
-          <div class="checkbox-item">
-            <RadioButton
-                v-model="form.guest_side"
-                inputId="guest-both"
-                name="groom-guest-side"
-                value="both"
-            />
-            <label for="guest-both">Gość wspólny</label>
-          </div>
-          3. Wiek
-          <div class="checkbox-item">
+          <div v-if="!isCompanion" class="checkbox-item">
             <Checkbox v-model="form.child" inputId="guest-child" binary/>
             <label for="guest-child">Dziecko</label>
           </div>
         </div>
         <div v-if="isCompanion" class="full-width">
-          4. Czyja to osoba towarzysząca?
+          Czyja to osoba towarzysząca?
           <div class="mt-4">
             <FormField id="guest-main-guest" label="Gość główny" :error="errors.main_guest_id?.[0]">
               <template #default="{ id, invalid }">
@@ -553,7 +554,7 @@ watch(
           </div>
         </div>
         <div v-if="!isCompanion" class="address-mode">
-          4. Adres:
+          Adres:
           <div class="address-mode-option">
             <RadioButton
                 v-model="addressMode"

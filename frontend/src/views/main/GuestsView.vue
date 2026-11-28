@@ -1,13 +1,13 @@
 <script setup>
-import {computed, onMounted, reactive, ref} from 'vue'
+import {computed, onMounted, reactive, ref, watch, onBeforeUnmount} from 'vue'
 import Button from 'primevue/button'
 import Column from 'primevue/column'
 import DataTable from 'primevue/datatable'
 import Paginator from 'primevue/paginator'
 import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
-import Tooltip from 'primevue/tooltip'
 import GuestForm from '../../components/forms/GuestForm.vue'
+import InputText from 'primevue/inputtext';
 import {
   acquaintanceTypes,
   acquaintanceTypeSeverities,
@@ -20,14 +20,14 @@ import {useGuest} from '../../composables/useGuest.js'
 
 const {addressesTable, guestsTable} = useGuest()
 
-const vTooltip = Tooltip
-
 const isAddGuestFormOpen = ref(false)
 const isEditGuestFormOpen = ref(false)
 const tableData = ref([])
 const expandedRowGroups = ref([])
 const groupByAddress = ref(true)
 const selectedGuest = ref(null)
+const searchValue = ref('');
+let debounceTimer = null;
 
 const addressPagination = reactive({first: 0, rowsPerPage: 10, total: 0})
 const guestPagination = reactive({first: 0, rowsPerPage: 10, total: 0})
@@ -49,7 +49,7 @@ function formatAddress(address) {
     parts.push(address.postal_code)
   }
 
-  parts.push(address.district, address.country)
+  if(address.district) parts.push('powiat ' + address.district)
 
   return parts.filter(Boolean).join(', ')
 }
@@ -164,7 +164,7 @@ let requestToken = 0
 async function loadGuests() {
   const token = ++requestToken
   const state = pagination.value
-  const params = {first: state.first, rowsPerPage: state.rowsPerPage}
+  const params = {first: state.first, rowsPerPage: state.rowsPerPage, searchValue: searchValue.value}
 
   try {
     const response = groupByAddress.value
@@ -177,7 +177,7 @@ async function loadGuests() {
 
     tableData.value = response.data
     state.total = response.total
-  } catch {
+  } catch (e) {
     if (token !== requestToken) {
       return
     }
@@ -227,20 +227,22 @@ function openEditGuest(event) {
   isEditGuestFormOpen.value = true
 }
 
+watch(searchValue, () => {
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(() => {
+    pagination.value.first = 0
+    loadGuests()
+  }, 300)
+})
+
+onBeforeUnmount(() => clearTimeout(debounceTimer))
+
 onMounted(loadGuests)
 </script>
 
 <template>
   <div>
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <ToggleSwitch
-            v-model="groupByAddress"
-            inputId="group-by-address"
-            @update:model-value="onGroupChange"
-        />
-        <label for="group-by-address">Grupuj po adresach</label>
-      </div>
+    <div class="flex items-center justify-end">
       <Button label="Dodaj gościa" @click="isAddGuestFormOpen = true"/>
     </div>
 
@@ -252,6 +254,17 @@ onMounted(loadGuests)
     />
 
     <div class="mt-6 table">
+      <div class="flex justify-between m-5">
+        <div class="flex items-center gap-2">
+          <ToggleSwitch
+              v-model="groupByAddress"
+              inputId="group-by-address"
+              @update:model-value="onGroupChange"
+          />
+          <label for="group-by-address">Grupuj po adresach</label>
+        </div>
+        <InputText type="text" v-model="searchValue" placeholder="Wyszukaj" maxlength="100"/>
+      </div>
       <DataTable
           :value="guestRows"
           class="guest-table"
@@ -270,9 +283,8 @@ onMounted(loadGuests)
               <span>{{ data.full_name }}</span>
               <span
                   v-if="data.is_companion"
-                  v-tooltip.top="`Główny gość: ${data.main_guest_name}`"
                   class="companion-label"
-              >Osoba Towarzysząca</span>
+              >Osoba Towarzysząca {{data.main_guest_name}}</span>
             </div>
           </template>
         </Column>

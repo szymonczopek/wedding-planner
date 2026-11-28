@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Database\Eloquent\Builder;
 
 #[Fillable(['wedding_id', 'table_id', 'created_by', 'address_id', 'main_guest_id', 'name', 'surname', 'acquaintance_type', 'child', 'groom_guest', 'invitation_prepared', 'invitation_delivered', 'confirmed_attendance', 'diet', 'table_position_x', 'table_position_y'])]
 #[Hidden(['created_by'])]
@@ -76,5 +77,32 @@ class Guest extends Model
     public function companion(): HasOne
     {
         return $this->hasOne(Guest::class, 'main_guest_id');
+    }
+    public function scopeTableSearch(Builder $query, ?string $searchValue): Builder
+    {
+        if (blank($searchValue)) {
+            return $query;
+        }
+
+        $terms = preg_split('/\s+/u', trim($searchValue), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return $query->where(function (Builder $subQuery) use ($terms): void {
+            foreach ($terms as $term) {
+                $escaped = addcslashes($term, '%_\\');
+                $pattern = "%{$escaped}%";
+
+                $subQuery->where(function (Builder $termQuery) use ($pattern): void {
+                    $termQuery
+                        ->where('name', 'ILIKE', $pattern)
+                        ->orWhere('surname', 'ILIKE', $pattern)
+                        ->orWhereHas(
+                            'companion',
+                            fn (Builder $q) => $q
+                                ->where('name', 'ILIKE', $pattern)
+                                ->orWhere('surname', 'ILIKE', $pattern)
+                        );
+                });
+            }
+        });
     }
 }

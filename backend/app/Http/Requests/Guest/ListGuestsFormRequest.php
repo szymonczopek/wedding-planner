@@ -17,6 +17,7 @@ class ListGuestsFormRequest extends FormRequest
         return [
             'first' => ['nullable', 'integer', 'min:0'],
             'rowsPerPage' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'searchValue' => ['nullable', 'string', 'min:1', 'max:100'],
         ];
     }
 }

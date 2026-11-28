@@ -69,6 +69,12 @@ class GuestController extends Controller
                 in: 'query',
                 schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, default: 15),
             ),
+            new OA\Parameter(
+                name: 'searchValue',
+                description: 'Wartość szukana',
+                in: 'query',
+                schema: new OA\Schema(type: 'string'),
+            ),
         ],
         responses: [
             new OA\Response(
@@ -108,6 +114,12 @@ class GuestController extends Controller
                 description: 'Liczba gości na stronę',
                 in: 'query',
                 schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, default: 15),
+            ),
+            new OA\Parameter(
+                name: 'searchValue',
+                description: 'Wartość szukana',
+                in: 'query',
+                schema: new OA\Schema(type: 'string'),
             ),
         ],
         responses: [

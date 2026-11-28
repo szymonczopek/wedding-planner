@@ -23,17 +23,17 @@ export function useGuest() {
     return data ?? []
   }
 
-  async function addressesTable({ first = 0, rowsPerPage = 10 } = {}) {
+  async function addressesTable({ first = 0, rowsPerPage = 10, searchValue = null } = {}) {
     const { data } = await api.get('/guests/address-table', {
-      params: { first, rowsPerPage },
+      params: { first, rowsPerPage, searchValue },
     })
 
     return { data: data?.data ?? [], total: data?.total ?? 0 }
   }
 
-  async function guestsTable({ first = 0, rowsPerPage = 10 } = {}) {
+  async function guestsTable({ first = 0, rowsPerPage = 10, searchValue = null  } = {}) {
     const { data } = await api.get('/guests/guest-table', {
-      params: { first, rowsPerPage },
+      params: { first, rowsPerPage, searchValue },
     })
 
     return { data: data?.data ?? [], total: data?.total ?? 0 }

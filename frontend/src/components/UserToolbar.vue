@@ -136,6 +136,7 @@ onBeforeUnmount(() => clearTimeout(closeTimer))
 
 .wedding-name:hover {
   border-color: grey;
+  cursor: pointer;
 }
 
 .wedding-name :deep(.wedding-menu) {
