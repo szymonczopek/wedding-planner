@@ -7,13 +7,13 @@ use App\Enums\AcquaintanceTypesEnum;
 use App\Enums\DietsEnum;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Database\Eloquent\Builder;
 
 #[Fillable(['wedding_id', 'table_id', 'created_by', 'address_id', 'main_guest_id', 'name', 'surname', 'acquaintance_type', 'child', 'groom_guest', 'invitation_prepared', 'invitation_delivered', 'confirmed_attendance', 'diet', 'table_position_x', 'table_position_y'])]
 #[Hidden(['created_by'])]
@@ -64,6 +64,9 @@ class Guest extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * @return BelongsTo<Address, $this>
+     */
     public function address(): BelongsTo
     {
         return $this->belongsTo(Address::class, 'address_id');
@@ -78,6 +81,7 @@ class Guest extends Model
     {
         return $this->hasOne(Guest::class, 'main_guest_id');
     }
+
     public function scopeTableSearch(Builder $query, ?string $searchValue): Builder
     {
         if (blank($searchValue)) {

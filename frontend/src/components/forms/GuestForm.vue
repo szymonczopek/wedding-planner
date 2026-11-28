@@ -335,13 +335,16 @@ async function submitGuest() {
       surname: form.surname,
       acquaintance_type: form.acquaintance_type,
       child: form.child,
-      groom_guest:
+      diet: form.diet
+    }
+
+    if (!isCompanion.value) {
+      payload.groom_guest =
         form.guest_side === 'groom'
           ? true
           : form.guest_side === 'bride'
             ? false
-            : null,
-      diet: form.diet
+            : null
     }
 
     if (isEdit.value) {

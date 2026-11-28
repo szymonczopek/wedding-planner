@@ -26,7 +26,14 @@ class UpdateGuestFormRequest extends FormRequest
             'address_id' => [
                 'nullable',
                 'string',
-                'exists:App\Models\Address,id',
+                Rule::exists('addresses', 'id')->where(
+                    fn ($query) => $query->whereIn('id', function ($subQuery) {
+                        $subQuery->select('address_id')
+                            ->from('guests')
+                            ->where('wedding_id', Wedding::selectedWedding())
+                            ->whereNotNull('address_id');
+                    }),
+                ),
                 Rule::requiredIf(fn () => $this->input('address_mode') === 'existing'),
             ],
             'address' => ['sometimes', 'array'],

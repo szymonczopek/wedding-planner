@@ -16,6 +16,9 @@ class Address extends Model
 
     public $incrementing = false;
 
+    /**
+     * @return HasMany<Guest, $this>
+     */
     public function guests(): HasMany
     {
         return $this->hasMany(Guest::class, 'address_id');

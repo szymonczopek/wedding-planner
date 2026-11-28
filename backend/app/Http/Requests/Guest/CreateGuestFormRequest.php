@@ -20,7 +20,18 @@ class CreateGuestFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'address_id' => ['sometimes', 'string', 'exists:App\Models\Address,id'],
+            'address_id' => [
+                'sometimes',
+                'string',
+                Rule::exists('addresses', 'id')->where(
+                    fn ($query) => $query->whereIn('id', function ($subQuery) {
+                        $subQuery->select('address_id')
+                            ->from('guests')
+                            ->where('wedding_id', Wedding::selectedWedding())
+                            ->whereNotNull('address_id');
+                    }),
+                ),
+            ],
             'address' => ['sometimes', 'array'],
             'address.street' => ['nullable', 'string'],
             'address.house_number' => ['required_with:address', 'string'],

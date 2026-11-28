@@ -34,6 +34,13 @@ class GuestService
         return DB::transaction(function () use ($data) {
             $createGuestDTO = CreateGuestDTO::fromRequest($data);
 
+            if (! empty($data['main_guest_id'])) {
+                $mainGuest = Guest::where('wedding_id', Wedding::selectedWedding())
+                    ->findOrFail($data['main_guest_id']);
+
+                $createGuestDTO->groom_guest = $mainGuest->groom_guest;
+            }
+
             $guest = Guest::create($createGuestDTO->toArray());
 
             if (isset($data['address_id'])) {
@@ -65,6 +72,14 @@ class GuestService
                 'diet',
                 'main_guest_id',
             ])));
+
+            if (! empty($data['main_guest_id'])) {
+                $mainGuest = Guest::where('wedding_id', Wedding::selectedWedding())
+                    ->findOrFail($data['main_guest_id']);
+
+                $guest->groom_guest = $mainGuest->groom_guest;
+            }
+
             $guest->save();
 
             $this->updateGuestAddress($data, $guest);
@@ -78,6 +93,10 @@ class GuestService
         $addressMode = $addressData['address_mode'] ?? null;
         $hasAddress = array_key_exists('address', $addressData);
         $hasAddressId = array_key_exists('address_id', $addressData);
+
+        if ($addressMode === null && ! $hasAddress && ! $hasAddressId) {
+            return;
+        }
 
         if ($addressMode === 'new' && $hasAddress) {
             $oldAddress = $guest->address;
@@ -152,13 +171,13 @@ class GuestService
         $total = $query->count();
 
         $data = $query->with(['guests' => fn ($q) => $q
-                ->where('wedding_id', $weddingId)
-                ->whereNull('main_guest_id')
-                ->when(filled($searchValue), function ($q) use ($searchValue) {
-                    $q->tableSearch($searchValue);
-                })
-                ->with('companion')
-                ->oldest()])
+            ->where('wedding_id', $weddingId)
+            ->whereNull('main_guest_id')
+            ->when(filled($searchValue), function ($q) use ($searchValue) {
+                $q->tableSearch($searchValue);
+            })
+            ->with('companion')
+            ->oldest()])
             ->oldest()
             ->skip($first)
             ->take($rowsPerPage)
@@ -184,9 +203,9 @@ class GuestService
                 $q->tableSearch($searchValue);
             });
 
-            $total = $query->count();
+        $total = $query->count();
 
-            $data = $query->with(['address', 'companion'])
+        $data = $query->with(['address', 'companion'])
             ->oldest()
             ->skip($first)
             ->take($rowsPerPage)
