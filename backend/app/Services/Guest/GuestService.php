@@ -21,7 +21,7 @@ class GuestService
      */
     public function getGuestsForWedding(): Collection
     {
-        return Guest::where('wedding_id', Wedding::selectedWedding())
+        return Guest::where('wedding_id', Wedding::selectedWeddingId())
             ->orderBy('surname')
             ->orderBy('name')
             ->get();
@@ -35,7 +35,7 @@ class GuestService
             $createGuestDTO = CreateGuestDTO::fromRequest($data);
 
             if (! empty($data['main_guest_id'])) {
-                $mainGuest = Guest::where('wedding_id', Wedding::selectedWedding())
+                $mainGuest = Guest::where('wedding_id', Wedding::selectedWeddingId())
                     ->findOrFail($data['main_guest_id']);
 
                 $createGuestDTO->groom_guest = $mainGuest->groom_guest;
@@ -58,7 +58,7 @@ class GuestService
 
     public function updateGuest(Guest $guest, UpdateGuestFormRequest $request): Guest
     {
-        abort_unless($guest->wedding_id === Wedding::selectedWedding(), 403);
+        abort_unless($guest->wedding_id === Wedding::selectedWeddingId(), 403);
 
         $data = $request->validated();
 
@@ -74,7 +74,7 @@ class GuestService
             ])));
 
             if (! empty($data['main_guest_id'])) {
-                $mainGuest = Guest::where('wedding_id', Wedding::selectedWedding())
+                $mainGuest = Guest::where('wedding_id', Wedding::selectedWeddingId())
                     ->findOrFail($data['main_guest_id']);
 
                 $guest->groom_guest = $mainGuest->groom_guest;
@@ -157,7 +157,7 @@ class GuestService
     {
         $first = $request->integer('first', 0);
         $rowsPerPage = $request->integer('rowsPerPage', 15);
-        $weddingId = Wedding::selectedWedding();
+        $weddingId = Wedding::selectedWeddingId();
         $searchValue = $request->string('searchValue')->toString();
 
         $query = Address::query()
@@ -193,7 +193,7 @@ class GuestService
     {
         $first = $request->integer('first', 0);
         $rowsPerPage = $request->integer('rowsPerPage', 15);
-        $weddingId = Wedding::selectedWedding();
+        $weddingId = Wedding::selectedWeddingId();
         $searchValue = $request->string('searchValue')->toString();
 
         $query = Guest::query()

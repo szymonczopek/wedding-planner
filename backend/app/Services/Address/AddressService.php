@@ -16,7 +16,7 @@ class AddressService
         $terms = preg_split('/\s+/', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return Address::query()
-            ->whereHas('guests', fn ($query) => $query->where('wedding_id', Wedding::selectedWedding()))
+            ->whereHas('guests', fn ($query) => $query->where('wedding_id', Wedding::selectedWeddingId()))
             ->when($terms !== [], function ($query) use ($terms) {
                 foreach ($terms as $term) {
                     $like = '%'.$term.'%';

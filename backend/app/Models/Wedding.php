@@ -38,7 +38,7 @@ class Wedding extends Model
         });
     }
 
-    public static function selectedWedding()
+    public static function selectedWeddingId()
     {
         return auth()->user()->selectedWeddingId();
     }

@@ -30,7 +30,7 @@ class UpdateGuestFormRequest extends FormRequest
                     fn ($query) => $query->whereIn('id', function ($subQuery) {
                         $subQuery->select('address_id')
                             ->from('guests')
-                            ->where('wedding_id', Wedding::selectedWedding())
+                            ->where('wedding_id', Wedding::selectedWeddingId())
                             ->whereNotNull('address_id');
                     }),
                 ),
@@ -55,7 +55,7 @@ class UpdateGuestFormRequest extends FormRequest
                 'sometimes',
                 'nullable',
                 Rule::exists('guests', 'id')
-                    ->where('wedding_id', Wedding::selectedWedding())
+                    ->where('wedding_id', Wedding::selectedWeddingId())
                     ->whereNull('deleted_at'),
                 $guestId ? Rule::notIn([$guestId]) : null,
             ]),
