@@ -9,6 +9,7 @@ use App\Models\Guest;
 use App\Services\Guest\GuestService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 #[OA\Tag(name: 'Guest', description: 'Operacje na gościach')]
@@ -378,6 +379,8 @@ class GuestController extends Controller
     )]
     public function update(UpdateGuestFormRequest $request, Guest $guest): JsonResponse
     {
+        Gate::authorize('update', $guest);
+
         return response()->json($this->guestService->updateGuest($guest, $request));
     }
 }

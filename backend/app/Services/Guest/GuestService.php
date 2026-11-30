@@ -4,6 +4,7 @@ namespace App\Services\Guest;
 
 use App\DTO\Address\CreateAddressDTO;
 use App\DTO\Guest\CreateGuestDTO;
+use App\DTO\Guest\UpdateGuestDTO;
 use App\Http\Requests\Guest\CreateGuestFormRequest;
 use App\Http\Requests\Guest\ListGuestsFormRequest;
 use App\Http\Requests\Guest\UpdateGuestFormRequest;
@@ -58,25 +59,18 @@ class GuestService
 
     public function updateGuest(Guest $guest, UpdateGuestFormRequest $request): Guest
     {
-        abort_unless($guest->wedding_id === Wedding::selectedWeddingId(), 403);
-
         $data = $request->validated();
 
         return DB::transaction(function () use ($guest, $data) {
-            $guest->fill(array_intersect_key($data, array_flip([
-                'name',
-                'surname',
-                'acquaintance_type',
-                'child',
-                'groom_guest',
-                'diet',
-                'main_guest_id',
-            ])));
+            $updateGuestDTO = UpdateGuestDTO::fromRequest($data);
 
+            $guest->fill($updateGuestDTO->toArray());
 
-            if ($guest->companion()->exists()) {
-                $guest->companion->groom_guest = $guest->groom_guest;
-                $guest->companion->save();
+            $companion = $guest->companion()->first();
+
+            if ($companion !== null) {
+                $companion->groom_guest = $guest->groom_guest;
+                $companion->save();
             }
 
             $guest->save();

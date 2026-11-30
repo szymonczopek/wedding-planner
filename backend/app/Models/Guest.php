@@ -77,6 +77,9 @@ class Guest extends Model
         return $this->belongsTo(Guest::class, 'main_guest_id');
     }
 
+    /**
+     * @return HasOne<Guest, $this>
+     */
     public function companion(): HasOne
     {
         return $this->hasOne(Guest::class, 'main_guest_id');
