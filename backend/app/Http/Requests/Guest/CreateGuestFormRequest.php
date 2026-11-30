@@ -41,8 +41,8 @@ class CreateGuestFormRequest extends FormRequest
             'address.postal_code' => ['nullable', 'string'],
             'address.country' => ['nullable', 'string'],
 
-            'name' => ['required', 'string'],
-            'surname' => ['required', 'string'],
+            'name' => ['required_without:main_guest_id', 'string', 'nullable'],
+            'surname' => ['required_without:main_guest_id', 'string', 'nullable'],
             'acquaintance_type' => ['required', new Enum(AcquaintanceTypesEnum::class)],
             'child' => ['required', 'boolean'],
             'groom_guest' => ['nullable', 'boolean'],

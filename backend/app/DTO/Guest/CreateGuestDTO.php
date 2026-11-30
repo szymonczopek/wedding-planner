@@ -9,8 +9,8 @@ use App\Models\Wedding;
 class CreateGuestDTO
 {
     public function __construct(
-        public string $name,
-        public string $surname,
+        public ?string $name,
+        public ?string $surname,
         public AcquaintanceTypesEnum $acquaintance_type,
         public bool $child,
         public ?bool $groom_guest,
@@ -29,8 +29,8 @@ class CreateGuestDTO
     public static function fromRequest(array $data): self
     {
         return new self(
-            name: $data['name'],
-            surname: $data['surname'],
+            name: $data['name'] ?? null,
+            surname: $data['surname'] ?? null,
             acquaintance_type: AcquaintanceTypesEnum::from($data['acquaintance_type']),
             child: (bool) $data['child'],
             groom_guest: isset($data['groom_guest']) ? (bool) $data['groom_guest'] : null,

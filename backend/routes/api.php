@@ -35,7 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/address-table', [GuestController::class, 'addressTable']);
         Route::get('/guest-table', [GuestController::class, 'guestTable']);
         Route::get('/list', [GuestController::class, 'list']);
-        Route::post('/create', [GuestController::class, 'create']);
+        Route::post('/', [GuestController::class, 'create']);
         Route::patch('/{guest}', [GuestController::class, 'update']);
     });
 

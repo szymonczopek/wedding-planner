@@ -58,7 +58,7 @@ const isGroom = computed(() => selectedWedding.value?.pivot?.role === 'groom')
 
 const isEdit = computed(() => !!props.guest)
 
-const hasCompanion = computed(() => props.guest.companion)
+const hasCompanion = computed(() => props.guest?.companion)
 
 const currentAddress = computed(() => props.guest?.address ?? props.guest?.guest_address ?? null)
 
@@ -91,8 +91,8 @@ function addressFromGuest(guest) {
 
 function emptyForm() {
   return {
-    name: '',
-    surname: '',
+    name: null,
+    surname: null,
     acquaintance_type: null,
     child: false,
     guest_side: isGroom.value ? 'groom' : 'bride',
@@ -111,6 +111,10 @@ const guestOptions = computed(() =>
         label: `${guest.name} ${guest.surname}`,
         value: guest.id,
       })),
+)
+
+const filteredAcquaintanceTypes = computed(() =>
+    acquaintanceTypes.slice(0, -1)
 )
 
 function resetForm() {
@@ -374,7 +378,7 @@ async function submitGuest() {
       await api.patch(`/guests/${props.guest.id}`, payload)
       emit('updated')
     } else {
-      await api.post('/guests/create', payload)
+      await api.post('/guests', payload)
       emit('created')
     }
 
@@ -461,16 +465,16 @@ watch(
     <form id="add-guest-form" class="guest-form" autocomplete="off" @submit.prevent="submitGuest">
       <div class="checkbox-item" v-if="!hasCompanion" >
         <Checkbox v-model="isCompanion" inputId="guest-companion" binary/>
-        <label for="guest-companion">Osoba towarzysząca</label>
+        <label for="guest-companion">Jest to Osoba towarzysząca</label>
       </div>
       Dane
       <div class="form-grid">
-        <FormField id="guest-name" label="Imię" :error="errors.name?.[0]">
+        <FormField id="guest-name" v-if="!isCompanion" label="Imię" :error="errors.name?.[0]">
           <template #default="{ id, invalid }">
             <InputText :id="id" v-model="form.name" type="text" :invalid="invalid" fluid/>
           </template>
         </FormField>
-        <FormField id="guest-surname" label="Nazwisko" :error="errors.surname?.[0]">
+        <FormField id="guest-surname" v-if="!isCompanion" label="Nazwisko" :error="errors.surname?.[0]">
           <template #default="{ id, invalid }">
             <InputText :id="id" v-model="form.surname" type="text" :invalid="invalid" fluid/>
           </template>
@@ -480,7 +484,7 @@ watch(
             <Select
                 :inputId="id"
                 v-model="form.acquaintance_type"
-                :options="acquaintanceTypes"
+                :options="filteredAcquaintanceTypes"
                 optionLabel="label"
                 optionValue="value"
                 :invalid="invalid"

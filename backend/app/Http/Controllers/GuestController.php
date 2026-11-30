@@ -147,7 +147,7 @@ class GuestController extends Controller
      * @throws \Throwable
      */
     #[OA\Post(
-        path: '/api/guests/create',
+        path: '/api/guests/',
         summary: 'Dodaj gościa',
         security: [['sanctum' => []]],
         requestBody: new OA\RequestBody(

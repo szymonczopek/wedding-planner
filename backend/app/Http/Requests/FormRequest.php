@@ -16,6 +16,8 @@ abstract class FormRequest extends FrameworkFormRequest
             'password.confirmed' => 'Powtórz hasło',
             'required_with' => 'Wypełnij to pole',
             'acquaintance_type' => 'Uzupełnij Rodzaj znajomości',
+            'name.required_without' => 'Wypełnij to pole',
+            'surname.required_without' => 'Wypełnij to pole',
         ];
     }
 
