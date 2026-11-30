@@ -45,8 +45,8 @@ class UpdateGuestFormRequest extends FormRequest
             'address.postal_code' => ['nullable', 'string'],
             'address.country' => ['nullable', 'string'],
 
-            'name' => ['sometimes', 'string'],
-            'surname' => ['sometimes', 'string'],
+            'name' => ['required_without:main_guest_id', 'string', 'nullable'],
+            'surname' => ['required_without:main_guest_id', 'string', 'nullable'],
             'acquaintance_type' => ['sometimes', new Enum(AcquaintanceTypesEnum::class)],
             'child' => ['sometimes', 'boolean'],
             'groom_guest' => ['sometimes', 'nullable', 'boolean'],
