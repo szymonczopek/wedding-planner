@@ -73,11 +73,10 @@ class GuestService
                 'main_guest_id',
             ])));
 
-            if (! empty($data['main_guest_id'])) {
-                $mainGuest = Guest::where('wedding_id', Wedding::selectedWeddingId())
-                    ->findOrFail($data['main_guest_id']);
 
-                $guest->groom_guest = $mainGuest->groom_guest;
+            if ($guest->companion()->exists()) {
+                $guest->companion->groom_guest = $guest->groom_guest;
+                $guest->companion->save();
             }
 
             $guest->save();

@@ -58,10 +58,11 @@ const isGroom = computed(() => selectedWedding.value?.pivot?.role === 'groom')
 
 const isEdit = computed(() => !!props.guest)
 
+const hasCompanion = computed(() => props.guest.companion)
+
 const currentAddress = computed(() => props.guest?.address ?? props.guest?.guest_address ?? null)
 
 const isPrefilling = ref(false)
-
 function emptyAddress() {
   return {
     street: '',
@@ -458,7 +459,7 @@ watch(
       @update:visible="emit('update:visible', $event)"
   >
     <form id="add-guest-form" class="guest-form" autocomplete="off" @submit.prevent="submitGuest">
-      <div class="checkbox-item">
+      <div class="checkbox-item" v-if="!hasCompanion" >
         <Checkbox v-model="isCompanion" inputId="guest-companion" binary/>
         <label for="guest-companion">Osoba towarzysząca</label>
       </div>

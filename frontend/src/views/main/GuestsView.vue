@@ -342,7 +342,7 @@ onMounted(loadGuests)
             />
           </template>
         </Column>
-        <Column header="Potwierdzenie">
+        <Column header="Potwierdził">
           <template #body="{data}">
             <Tag
                 :value="boolLabel(data.confirmed_attendance)"
