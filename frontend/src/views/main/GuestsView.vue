@@ -94,6 +94,7 @@ function flattenAddresses(addresses) {
           flat_address: flatAddress,
           full_name: guestFullName(companion),
           is_companion: true,
+          main_guest: {id: guest.id, name: guest.name, surname: guest.surname},
           main_guest_name: fullName,
           sort_name: companionSortName,
           group_sort_key: [flatAddress, address.id, companionSortName].join('\u0000'),
@@ -131,6 +132,7 @@ function flattenGuests(guestsList) {
         flat_address: flatAddress,
         full_name: guestFullName(companion),
         is_companion: true,
+        main_guest: {id: guest.id, name: guest.name, surname: guest.surname},
         main_guest_name: fullName,
       },
     ]
@@ -400,6 +402,5 @@ onMounted(loadGuests)
   .companion-label {
     margin-top: 0.15rem;
     color: #a3a3a3;
-    cursor: help;
   }
 </style>

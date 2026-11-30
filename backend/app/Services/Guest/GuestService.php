@@ -23,6 +23,8 @@ class GuestService
     public function getGuestsForWedding(): Collection
     {
         return Guest::where('wedding_id', Wedding::selectedWeddingId())
+            ->doesntHave('companion')
+            ->doesntHave('mainGuest')
             ->orderBy('surname')
             ->orderBy('name')
             ->get();

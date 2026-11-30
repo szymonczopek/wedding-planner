@@ -61,8 +61,8 @@ const isEdit = computed(() => !!props.guest)
 const hasCompanion = computed(() => props.guest?.companion)
 
 const currentAddress = computed(() => props.guest?.address ?? props.guest?.guest_address ?? null)
-
 const isPrefilling = ref(false)
+
 function emptyAddress() {
   return {
     street: '',
@@ -104,14 +104,25 @@ function emptyForm() {
 
 const form = reactive(emptyForm())
 
-const guestOptions = computed(() =>
-    guests.value
-      .filter((guest) => guest.id !== props.guest?.id)
-      .map((guest) => ({
-        label: `${guest.name} ${guest.surname}`,
-        value: guest.id,
-      })),
-)
+const guestOptions = computed(() => {
+  const options = guests.value
+    .filter((guest) => guest.id !== props.guest?.id)
+    .map((guest) => ({
+      label: `${guest.name} ${guest.surname}`,
+      value: guest.id,
+    }))
+
+  const mainGuest = props.guest?.main_guest
+
+  if (mainGuest && !options.some((option) => option.value === mainGuest.id)) {
+    options.unshift({
+      label: `${mainGuest.name} ${mainGuest.surname}`,
+      value: mainGuest.id,
+    })
+  }
+
+  return options
+})
 
 const filteredAcquaintanceTypes = computed(() =>
     acquaintanceTypes.slice(0, -1)
@@ -400,15 +411,24 @@ watch(isCompanion, (value) => {
     return
   }
 
+  const {child, diet} = form
+
+  Object.assign(form, emptyForm())
+  form.child = child
+  form.diet = diet
+  errors.value = {}
+  addressMode.value = 'existing'
+  selectedAddress.value = null
+  addressSuggestions.value = []
+  selectedPolishAddress.value = null
+  polishAddressSuggestions.value = []
+  isSearchingAddress.value = false
+  isSearchingPolishAddress.value = false
+  lastAddressQuery = ''
+  lastPolishAddressQuery = ''
+
   if (value) {
     form.acquaintance_type = 'plus_one'
-    return
-  }
-
-  form.main_guest_id = null
-
-  if (form.acquaintance_type === 'plus_one') {
-    form.acquaintance_type = null
   }
 })
 
@@ -536,7 +556,7 @@ watch(
               <label for="guest-both">Gość wspólny</label>
             </div>
           </div>
-          <div v-if="!isCompanion" class="checkbox-item">
+          <div class="checkbox-item">
             <Checkbox v-model="form.child" inputId="guest-child" binary/>
             <label for="guest-child">Dziecko</label>
           </div>
