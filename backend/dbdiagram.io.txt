@@ -6,7 +6,6 @@ Table users {
   email_verified_at timestamp [null]
   password varchar
   rememberToken varchar
-  role enum
 
   created_at timestamp
   updated_at timestamp
@@ -32,7 +31,7 @@ Table wedding_user {
   user_id varchar [ref: > users.id, not null]
   wedding_id varchar [ref: > weddings.id, not null]
 
-  role varchar
+  role enum
   selected bool
 
   created_at timestamp
@@ -67,7 +66,7 @@ Table addresses {
   city varchar
   postal_code varchar
   country varchar
-
+  district varchar
   created_at timestamp
   updated_at timestamp
 }
@@ -144,4 +143,3 @@ Table calendar_event {
   updated_at timestamp
   deleted_at timestamp
 }
-
