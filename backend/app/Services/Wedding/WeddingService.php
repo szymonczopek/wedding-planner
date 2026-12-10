@@ -38,7 +38,7 @@ class WeddingService
         });
     }
 
-    public function joinToWedding(JoinWeddingFormRequest $request): bool
+    public function joinWeddingByInviteCode(JoinWeddingFormRequest $request): bool
     {
         $wedding = Wedding::where('invite_code', $request->validated()['invite_code'])->first();
 

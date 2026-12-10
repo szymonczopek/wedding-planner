@@ -295,6 +295,27 @@
                                         "total": {
                                             "type": "integer",
                                             "example": 42
+                                        },
+                                        "guest_stats": {
+                                            "properties": {
+                                                "all_guests": {
+                                                    "type": "integer",
+                                                    "example": 42
+                                                },
+                                                "count_invitation_prepared": {
+                                                    "type": "integer",
+                                                    "example": 30
+                                                },
+                                                "count_invitation_delivered": {
+                                                    "type": "integer",
+                                                    "example": 20
+                                                },
+                                                "count_confirmed_attendance": {
+                                                    "type": "integer",
+                                                    "example": 18
+                                                }
+                                            },
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -373,6 +394,27 @@
                                         "total": {
                                             "type": "integer",
                                             "example": 42
+                                        },
+                                        "guest_stats": {
+                                            "properties": {
+                                                "all_guests": {
+                                                    "type": "integer",
+                                                    "example": 42
+                                                },
+                                                "count_invitation_prepared": {
+                                                    "type": "integer",
+                                                    "example": 30
+                                                },
+                                                "count_invitation_delivered": {
+                                                    "type": "integer",
+                                                    "example": 20
+                                                },
+                                                "count_confirmed_attendance": {
+                                                    "type": "integer",
+                                                    "example": 18
+                                                }
+                                            },
+                                            "type": "object"
                                         }
                                     },
                                     "type": "object"
@@ -397,13 +439,13 @@
                 ]
             }
         },
-        "/api/guests/create": {
+        "/api/guests/": {
             "post": {
                 "tags": [
                     "Guest"
                 ],
                 "summary": "Dodaj gościa",
-                "operationId": "2d443779e26c4e0c3ea538741d671b76",
+                "operationId": "330a80b97de5ac9945d959fb911065f0",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -739,7 +781,7 @@
                     "Wedding"
                 ],
                 "summary": "Dołącz do wesela za pomocą kodu wesela",
-                "operationId": "dc001bf3716bec50d55843c13aa62076",
+                "operationId": "2d69b41b1c359e1e403254a7b594b105",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -771,28 +813,9 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "properties": {
-                                        "name": {
-                                            "type": "string",
-                                            "example": "Wesele Anny i Jana"
-                                        },
-                                        "date": {
-                                            "type": "string",
-                                            "format": "date-time",
-                                            "example": "2026-06-20T15:00:00.000000Z",
-                                            "nullable": true
-                                        },
-                                        "invite_code": {
-                                            "type": "string",
-                                            "example": "ABC123"
-                                        },
-                                        "selected": {
-                                            "type": "boolean",
-                                            "example": true
-                                        }
-                                    },
-                                    "type": "object"
-                                }
+                                    "type": "boolean"
+                                },
+                                "example": true
                             }
                         }
                     },

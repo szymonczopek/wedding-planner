@@ -1,5 +1,14 @@
 import api from '../api/client.js'
 
+function emptyGuestStats() {
+  return {
+    all_guests: 0,
+    count_invitation_prepared: 0,
+    count_invitation_delivered: 0,
+    count_confirmed_attendance: 0,
+  }
+}
+
 export function useGuest() {
   async function searchAddresses(query) {
     const { data } = await api.get('/addresses/search', {
@@ -28,7 +37,11 @@ export function useGuest() {
       params: { first, rowsPerPage, searchValue },
     })
 
-    return { data: data?.data ?? [], total: data?.total ?? 0 }
+    return {
+      data: data?.data ?? [],
+      total: data?.total ?? 0,
+      guestStats: data?.guest_stats ?? emptyGuestStats(),
+    }
   }
 
   async function guestsTable({ first = 0, rowsPerPage = 10, searchValue = null  } = {}) {
@@ -36,7 +49,11 @@ export function useGuest() {
       params: { first, rowsPerPage, searchValue },
     })
 
-    return { data: data?.data ?? [], total: data?.total ?? 0 }
+    return {
+      data: data?.data ?? [],
+      total: data?.total ?? 0,
+      guestStats: data?.guest_stats ?? emptyGuestStats(),
+    }
   }
 
   return { searchAddresses, searchPolishAddresses, fetchGuestsList, addressesTable, guestsTable }

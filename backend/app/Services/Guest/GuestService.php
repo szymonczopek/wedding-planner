@@ -4,6 +4,7 @@ namespace App\Services\Guest;
 
 use App\DTO\Address\CreateAddressDTO;
 use App\DTO\Guest\CreateGuestDTO;
+use App\DTO\Guest\GuestStatsDTO;
 use App\DTO\Guest\UpdateGuestDTO;
 use App\Http\Requests\Guest\CreateGuestFormRequest;
 use App\Http\Requests\Guest\ListGuestsFormRequest;
@@ -11,7 +12,9 @@ use App\Http\Requests\Guest\UpdateGuestFormRequest;
 use App\Models\Address;
 use App\Models\Guest;
 use App\Models\Wedding;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -146,57 +149,41 @@ class GuestService
     }
 
     /**
-     * @return array{data: Collection<int, Address>, total: int}
+     * @return array{data: Collection<int, Address>, total: int, guest_stats: GuestStatsDTO}
      */
     public function addressTable(ListGuestsFormRequest $request): array
     {
-        $first = $request->integer('first', 0);
-        $rowsPerPage = $request->integer('rowsPerPage', 15);
-        $weddingId = Wedding::selectedWeddingId();
-        $searchValue = $request->string('searchValue')->toString();
+        [$first, $rowsPerPage, $weddingId, $searchValue] = $this->tableContext($request);
 
         $query = Address::query()
-            ->whereHas('guests', fn ($q) => $q
-                ->where('wedding_id', $weddingId)
-                ->whereNull('main_guest_id')
-                ->when(filled($searchValue), function ($q) use ($searchValue) {
-                    $q->tableSearch($searchValue);
-                }));
+            ->whereHas('guests', fn (Builder $q) => $this->applyGuestFilters($q, $weddingId, $searchValue))
+            ->oldest();
 
         $total = $query->count();
 
-        $data = $query->with(['guests' => fn ($q) => $q
-            ->where('wedding_id', $weddingId)
-            ->whereNull('main_guest_id')
-            ->when(filled($searchValue), function ($q) use ($searchValue) {
-                $q->tableSearch($searchValue);
-            })
-            ->with('companion')
-            ->oldest()])
-            ->oldest()
+        $data = $query->with(['guests' => function (Relation $q) use ($weddingId, $searchValue) {
+            /** @var Builder<Guest> $guestQuery */
+            $guestQuery = $q->getQuery();
+
+            $this->applyGuestFilters($guestQuery, $weddingId, $searchValue)
+                ->with('companion')
+                ->oldest();
+        }])
             ->skip($first)
             ->take($rowsPerPage)
             ->get();
 
-        return ['data' => $data, 'total' => $total];
+        return ['data' => $data, 'total' => $total, 'guest_stats' => $this->getWeddingGuestStats($weddingId)];
     }
 
     /**
-     * @return array{data: Collection<int, Guest>, total: int}
+     * @return array{data: Collection<int, Guest>, total: int, guest_stats: GuestStatsDTO}
      */
     public function guestsTable(ListGuestsFormRequest $request): array
     {
-        $first = $request->integer('first', 0);
-        $rowsPerPage = $request->integer('rowsPerPage', 15);
-        $weddingId = Wedding::selectedWeddingId();
-        $searchValue = $request->string('searchValue')->toString();
+        [$first, $rowsPerPage, $weddingId, $searchValue] = $this->tableContext($request);
 
-        $query = Guest::query()
-            ->where('wedding_id', $weddingId)
-            ->whereNull('main_guest_id')
-            ->when(filled($searchValue), function ($q) use ($searchValue) {
-                $q->tableSearch($searchValue);
-            });
+        $query = $this->applyGuestFilters(Guest::query(), $weddingId, $searchValue);
 
         $total = $query->count();
 
@@ -206,6 +193,52 @@ class GuestService
             ->take($rowsPerPage)
             ->get();
 
-        return ['data' => $data, 'total' => $total];
+        return ['data' => $data, 'total' => $total, 'guest_stats' => $this->getWeddingGuestStats($weddingId)];
+    }
+
+    /**
+     * @return array{0: int, 1: int, 2: ?string, 3: string}
+     */
+    private function tableContext(ListGuestsFormRequest $request): array
+    {
+        return [
+            $request->integer('first', 0),
+            $request->integer('rowsPerPage', 15),
+            Wedding::selectedWeddingId(),
+            $request->string('searchValue')->toString(),
+        ];
+    }
+
+    /**
+     * @param  Builder<Guest>  $query
+     * @return Builder<Guest>
+     */
+    private function applyGuestFilters(Builder $query, ?string $weddingId, string $searchValue): Builder
+    {
+        $query
+            ->where('wedding_id', $weddingId)
+            ->whereNull('main_guest_id');
+
+        if (filled($searchValue)) {
+            $query->tableSearch($searchValue);
+        }
+
+        return $query;
+    }
+
+    public function getWeddingGuestStats(?string $weddingId = null): GuestStatsDTO
+    {
+        $weddingId ??= Wedding::selectedWeddingId();
+
+        $row = Guest::query()
+            ->toBase()
+            ->where('wedding_id', $weddingId)
+            ->selectRaw('COUNT(*) as all_guests')
+            ->selectRaw('COUNT(CASE WHEN invitation_prepared THEN 1 END) as count_invitation_prepared')
+            ->selectRaw('COUNT(CASE WHEN invitation_delivered THEN 1 END) as count_invitation_delivered')
+            ->selectRaw('COUNT(CASE WHEN confirmed_attendance THEN 1 END) as count_confirmed_attendance')
+            ->first();
+
+        return GuestStatsDTO::fromRow($row);
     }
 }

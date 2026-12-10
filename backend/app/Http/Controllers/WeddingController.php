@@ -66,12 +66,8 @@ class WeddingController extends Controller
                 response: 201,
                 description: 'Pomyślnie dołączono do wesela',
                 content: new OA\JsonContent(
-                    properties: [
-                        new OA\Property(property: 'name', type: 'string', example: 'Wesele Anny i Jana'),
-                        new OA\Property(property: 'date', type: 'string', format: 'date-time', nullable: true, example: '2026-06-20T15:00:00.000000Z'),
-                        new OA\Property(property: 'invite_code', type: 'string', example: 'ABC123'),
-                        new OA\Property(property: 'selected', type: 'boolean', example: true),
-                    ],
+                    type: 'boolean',
+                    example: true,
                 ),
             ),
             new OA\Response(response: 401, description: 'Brak autoryzacji'),
@@ -90,9 +86,9 @@ class WeddingController extends Controller
             ),
         ],
     )]
-    public function join(JoinWeddingFormRequest $request): JsonResponse
+    public function joinByInviteCode(JoinWeddingFormRequest $request): JsonResponse
     {
-        return response()->json($this->weddingService->joinToWedding($request), 201);
+        return response()->json($this->weddingService->joinWeddingByInviteCode($request), 201);
     }
 
     public function choose(ChooseWeddingFormRequest $request): JsonResponse

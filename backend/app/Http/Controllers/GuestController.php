@@ -62,13 +62,13 @@ class GuestController extends Controller
                 name: 'first',
                 description: 'Liczba adresów do pominięcia',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer', minimum: 0, default: 0),
+                schema: new OA\Schema(type: 'integer', default: 0, minimum: 0),
             ),
             new OA\Parameter(
                 name: 'rowsPerPage',
                 description: 'Liczba adresów na stronę',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, default: 15),
+                schema: new OA\Schema(type: 'integer', default: 15, maximum: 100, minimum: 1),
             ),
             new OA\Parameter(
                 name: 'searchValue',
@@ -85,6 +85,16 @@ class GuestController extends Controller
                     properties: [
                         new OA\Property(property: 'data', type: 'array', items: new OA\Items(type: 'object')),
                         new OA\Property(property: 'total', type: 'integer', example: 42),
+                        new OA\Property(
+                            property: 'guest_stats',
+                            properties: [
+                                new OA\Property(property: 'all_guests', type: 'integer', example: 42),
+                                new OA\Property(property: 'count_invitation_prepared', type: 'integer', example: 30),
+                                new OA\Property(property: 'count_invitation_delivered', type: 'integer', example: 20),
+                                new OA\Property(property: 'count_confirmed_attendance', type: 'integer', example: 18),
+                            ],
+                            type: 'object',
+                        ),
                     ],
                 ),
             ),
@@ -108,13 +118,13 @@ class GuestController extends Controller
                 name: 'first',
                 description: 'Liczba gości do pominięcia',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer', minimum: 0, default: 0),
+                schema: new OA\Schema(type: 'integer', default: 0, minimum: 0),
             ),
             new OA\Parameter(
                 name: 'rowsPerPage',
                 description: 'Liczba gości na stronę',
                 in: 'query',
-                schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, default: 15),
+                schema: new OA\Schema(type: 'integer', default: 15, maximum: 100, minimum: 1),
             ),
             new OA\Parameter(
                 name: 'searchValue',
@@ -131,6 +141,16 @@ class GuestController extends Controller
                     properties: [
                         new OA\Property(property: 'data', type: 'array', items: new OA\Items(type: 'object')),
                         new OA\Property(property: 'total', type: 'integer', example: 42),
+                        new OA\Property(
+                            property: 'guest_stats',
+                            properties: [
+                                new OA\Property(property: 'all_guests', type: 'integer', example: 42),
+                                new OA\Property(property: 'count_invitation_prepared', type: 'integer', example: 30),
+                                new OA\Property(property: 'count_invitation_delivered', type: 'integer', example: 20),
+                                new OA\Property(property: 'count_confirmed_attendance', type: 'integer', example: 18),
+                            ],
+                            type: 'object',
+                        ),
                     ],
                 ),
             ),
