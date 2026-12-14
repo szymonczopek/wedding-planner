@@ -21,6 +21,8 @@ namespace App\Models{
  * @property string|null $postal_code
  * @property string|null $country
  * @property string|null $district
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Guest> $guests
  * @property-read int|null $guests_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address newModelQuery()
@@ -28,12 +30,14 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address query()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereCity($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereCountry($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereDistrict($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereHouseNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereLocalNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address wherePostalCode($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereStreet($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Address whereUpdatedAt($value)
  */
 	class Address extends \Eloquent {}
 }
@@ -148,8 +152,8 @@ namespace App\Models{
  * @property string $created_by
  * @property string|null $address_id
  * @property string|null $main_guest_id
- * @property string $name
- * @property string $surname
+ * @property string|null $name
+ * @property string|null $surname
  * @property \App\Enums\AcquaintanceTypesEnum $acquaintance_type
  * @property bool $child
  * @property bool|null $groom_guest
@@ -163,8 +167,7 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
  * @property-read \App\Models\Address|null $address
- * @property-read \Illuminate\Database\Eloquent\Collection<int, Guest> $companion
- * @property-read int|null $companion_count
+ * @property-read Guest|null $companion
  * @property-read \App\Models\User $creator
  * @property-read Guest|null $mainGuest
  * @property-read \App\Models\Table|null $table
@@ -173,6 +176,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest onlyTrashed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest tableSearch(?string $searchValue)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest whereAcquaintanceType($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest whereAddressId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Guest whereChild($value)
