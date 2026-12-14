@@ -170,7 +170,11 @@ class GuestService
             ->whereHas('guests', fn (Builder $q) => $this->applyGuestFilters($q, $weddingId, $searchValue))
             ->oldest();
 
-        $total = $query->count();
+        $addressTotal = $query->count();
+
+        $addressWithoutGuests = $this->loadGuestsWithoutAddress($searchValue, $weddingId);
+        $hasWithoutAddress = $addressWithoutGuests->guests->isNotEmpty();
+        $includeWithoutAddress = $hasWithoutAddress && $first === 0;
 
         $data = $query->with(['guests' => function (Relation $q) use ($weddingId, $searchValue) {
             /** @var Builder<Guest> $guestQuery */
@@ -180,13 +184,19 @@ class GuestService
                 ->with('companion')
                 ->oldest();
         }])
-            ->skip($first)
-            ->take($rowsPerPage)
+            ->skip($hasWithoutAddress ? max(0, $first - 1) : $first)
+            ->take($includeWithoutAddress ? max(0, $rowsPerPage - 1) : $rowsPerPage)
             ->get();
 
-        $addressWithoutGuests = $this->loadGuestsWithoutAddress($searchValue, $weddingId);
+        if ($includeWithoutAddress) {
+            $data->prepend($addressWithoutGuests);
+        }
 
-        return ['data' => $data->prepend($addressWithoutGuests), 'total' => $total, 'guest_stats' => $this->getWeddingGuestStats($weddingId)];
+        return [
+            'data' => $data,
+            'total' => $addressTotal + ($hasWithoutAddress ? 1 : 0),
+            'guest_stats' => $this->getWeddingGuestStats($weddingId),
+        ];
     }
 
     private function loadGuestsWithoutAddress(string $searchValue, string $weddingId): Address
