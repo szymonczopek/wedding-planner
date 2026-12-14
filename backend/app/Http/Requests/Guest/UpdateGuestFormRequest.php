@@ -22,7 +22,7 @@ class UpdateGuestFormRequest extends FormRequest
         $guestId = $this->route('guest')?->id;
 
         return [
-            'address_mode' => ['sometimes', Rule::in(['existing', 'new', 'edit'])],
+            'address_mode' => ['string', 'sometimes', Rule::in(['existing', 'new', 'edit', 'empty'])],
             'address_id' => [
                 'nullable',
                 'string',
@@ -36,7 +36,7 @@ class UpdateGuestFormRequest extends FormRequest
                 ),
                 Rule::requiredIf(fn () => $this->input('address_mode') === 'existing'),
             ],
-            'address' => ['sometimes', 'array'],
+            'address' => ['sometimes', 'array', 'nullable'],
             'address.street' => ['nullable', 'string'],
             'address.house_number' => ['required_with:address', 'string'],
             'address.local_number' => ['nullable', 'string'],

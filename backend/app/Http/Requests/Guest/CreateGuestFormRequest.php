@@ -23,6 +23,7 @@ class CreateGuestFormRequest extends FormRequest
             'address_id' => [
                 'sometimes',
                 'string',
+                'nullable',
                 Rule::exists('addresses', 'id')->where(
                     fn ($query) => $query->whereIn('id', function ($subQuery) {
                         $subQuery->select('address_id')
@@ -32,7 +33,7 @@ class CreateGuestFormRequest extends FormRequest
                     }),
                 ),
             ],
-            'address' => ['sometimes', 'array'],
+            'address' => ['sometimes', 'array', 'nullable'],
             'address.street' => ['nullable', 'string'],
             'address.house_number' => ['required_with:address', 'string'],
             'address.local_number' => ['nullable', 'string'],

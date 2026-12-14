@@ -123,6 +123,17 @@ class GuestService
             }
 
             return;
+        } elseif ($addressMode === 'empty') {
+            $oldAddress = $guest->address;
+
+            $guest->address()->dissociate();
+            $guest->save();
+
+            if ($oldAddress?->guests()->doesntExist()) {
+                $oldAddress->delete();
+            }
+
+            return;
         }
 
         throw ValidationException::withMessages([
@@ -173,7 +184,26 @@ class GuestService
             ->take($rowsPerPage)
             ->get();
 
-        return ['data' => $data, 'total' => $total, 'guest_stats' => $this->getWeddingGuestStats($weddingId)];
+        $addressWithoutGuests = $this->loadGuestsWithoutAddress($searchValue, $weddingId);
+
+        return ['data' => $data->prepend($addressWithoutGuests), 'total' => $total, 'guest_stats' => $this->getWeddingGuestStats($weddingId)];
+    }
+
+    private function loadGuestsWithoutAddress(string $searchValue, string $weddingId): Address
+    {
+        $guestsWithoutAddress = Guest::query()
+            ->where('wedding_id', $weddingId)
+            ->whereNull(['address_id', 'main_guest_id'])->with('companion')
+            ->tableSearch($searchValue)
+            ->oldest()
+            ->get();
+
+        $addressWithoutGuests = new Address;
+        $addressWithoutGuests->setAttribute('city', 'Brak adresu');
+        $addressWithoutGuests->setAttribute('empty_address', true);
+        $addressWithoutGuests->setRelation('guests', $guestsWithoutAddress);
+
+        return $addressWithoutGuests;
     }
 
     /**
@@ -231,7 +261,6 @@ class GuestService
         $weddingId ??= Wedding::selectedWeddingId();
 
         $row = Guest::query()
-            ->toBase()
             ->where('wedding_id', $weddingId)
             ->selectRaw('COUNT(*) as all_guests')
             ->selectRaw('COUNT(CASE WHEN invitation_prepared THEN 1 END) as count_invitation_prepared')

@@ -107,6 +107,16 @@ class Guest extends Model
                             fn (Builder $q) => $q
                                 ->where('name', 'ILIKE', $pattern)
                                 ->orWhere('surname', 'ILIKE', $pattern)
+                        )
+                        ->orWhereHas(
+                            'address',
+                            fn (Builder $q) => $q
+                                ->where('street', 'ILIKE', $pattern)
+                                ->orWhere('house_number', 'ILIKE', $pattern)
+                                ->orWhere('local_number', 'ILIKE', $pattern)
+                                ->orWhere('city', 'ILIKE', $pattern)
+                                ->orWhere('postal_code', 'ILIKE', $pattern)
+                                ->orWhere('district', 'ILIKE', $pattern)
                         );
                 });
             }

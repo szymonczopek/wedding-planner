@@ -166,7 +166,7 @@ function fillFormFromGuest(guest) {
   errors.value = {}
   isSubmitting.value = false
   isCompanion.value = !!guest.main_guest_id
-  addressMode.value = 'edit'
+  addressMode.value = guest.address_id ? 'edit' : 'empty'
   selectedAddress.value = address ? {...address, label: formatAddress(address)} : null
   addressSuggestions.value = []
   selectedPolishAddress.value = null
@@ -370,7 +370,12 @@ async function submitGuest() {
     }
 
     if (!isCompanion.value) {
-      if (addressMode.value === 'existing') {
+      if (addressMode.value === 'empty') {
+        payload.address_mode = 'empty'
+        payload.address_id = null;
+        payload.address = null;
+      }
+      else if (addressMode.value === 'existing') {
         payload.address_id = selectedAddressId.value
 
         if (isEdit.value) {
@@ -451,6 +456,10 @@ watch(addressMode, (mode) => {
 
     Object.assign(form.address, addressFromGuest(props.guest))
     selectedAddress.value = address ? {...address, label: formatAddress(address)} : null
+  }
+
+  if (mode === 'empty') {
+    Object.assign(form.address, null)
   }
 })
 
@@ -592,7 +601,7 @@ watch(
             />
             <label for="address-mode-existing">Dołącz do zapisanego adresu istniejącego gościa</label>
           </div>
-          <div v-if='isEdit' class="address-mode-option mb-4">
+          <div v-if='isEdit && currentAddress && !currentAddress.empty_address' class="address-mode-option mb-4">
             <RadioButton
                 v-model="addressMode"
                 inputId="address-mode-edit"
@@ -609,6 +618,15 @@ watch(
                 value="new"
             />
             <label for="address-mode-new">Dodaj nowy adres</label>
+          </div>
+          <div class="address-mode-option mb-4">
+            <RadioButton
+                v-model="addressMode"
+                inputId="address-mode-empty"
+                name="address-mode"
+                value="empty"
+            />
+            <label for="address-mode-empty">Nie znam adresu</label>
           </div>
 
           <div v-if="!isCompanion && addressMode === 'existing'" class="form-grid">
