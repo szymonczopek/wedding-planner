@@ -124,10 +124,6 @@ const guestOptions = computed(() => {
   return options
 })
 
-const filteredAcquaintanceTypes = computed(() =>
-    acquaintanceTypes.slice(0, -1)
-)
-
 function resetForm() {
   Object.assign(form, emptyForm())
   errors.value = {}
@@ -513,7 +509,7 @@ watch(
             <Select
                 :inputId="id"
                 v-model="form.acquaintance_type"
-                :options="filteredAcquaintanceTypes"
+                :options="acquaintanceTypes"
                 optionLabel="label"
                 optionValue="value"
                 :invalid="invalid"

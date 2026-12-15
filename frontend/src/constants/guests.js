@@ -1,12 +1,18 @@
 export const acquaintanceTypes = [
-  {label: 'Świadek', value: 'witness'},
-  {label: 'Rodzina bliska', value: 'close_family'},
-  {label: 'Rodzina daleka', value: 'distant_family'},
-  {label: 'Znajomy bliski', value: 'close_friend'},
-  {label: 'Znajomy daleki', value: 'distant_friend'},
-  {label: 'Sąsiad', value: 'neighbor'},
-  {label: 'Osoba towarzysząca', value: 'plus_one'},
-]
+  { label: 'Świadek', value: 'witness' },
+  { label: 'Rodzice', value: 'parents' },
+  { label: 'Dziadkowie', value: 'grandparents' },
+  { label: 'Rodzeństwo', value: 'siblings' },
+  { label: 'Rodzice chrzestni', value: 'godparents' },
+  { label: 'Bliska rodzina', value: 'close_family' },
+  { label: 'Daleka rodzina', value: 'distant_family' },
+  { label: 'Bliski znajomy', value: 'close_friend' },
+  { label: 'Daleki znajomy', value: 'distant_friend' },
+  { label: 'Znajomy z pracy / studiów', value: 'colleague' },
+  { label: 'Znajomy rodziców', value: 'family_friend' },
+  { label: 'Sąsiad', value: 'neighbor' },
+  { label: 'Obsługa / Usługodawca', value: 'vendor' },
+];
 
 export const diets = [
   {label: 'Standardowa', value: 'standard'},
@@ -25,12 +31,19 @@ export const diets = [
 
 export const acquaintanceTypeSeverities = {
   witness: 'warn',
+  parents: 'success',
+  grandparents: 'success',
+  siblings: 'success',
+  godparents: 'success',
   close_family: 'success',
   distant_family: 'info',
   close_friend: 'success',
   distant_friend: 'info',
+  colleague: 'info',
+  family_friend: 'info',
   neighbor: 'secondary',
   plus_one: 'contrast',
+  vendor: 'info',
 }
 
 export const isGroomGuestTypeSeverities = {
