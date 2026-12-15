@@ -14,7 +14,6 @@ use App\Models\Guest;
 use App\Models\Wedding;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -166,52 +165,53 @@ class GuestService
     {
         [$first, $rowsPerPage, $weddingId, $searchValue] = $this->tableContext($request);
 
-        $query = Address::query()
-            ->whereHas('guests', fn (Builder $q) => $this->applyGuestFilters($q, $weddingId, $searchValue))
-            ->oldest();
+        $guestQuery = $this->applyGuestFilters(Guest::query(), $weddingId, $searchValue)
+            ->leftJoin('addresses', 'guests.address_id', '=', 'addresses.id')
+            ->select('guests.*')
+            ->orderByRaw('addresses.id IS NULL DESC')
+            ->orderBy('addresses.created_at')
+            ->orderBy('addresses.id')
+            ->orderBy('guests.created_at')
+            ->orderBy('guests.id');
 
-        $addressTotal = $query->count();
+        $total = (clone $guestQuery)->reorder()->count();
 
-        $addressWithoutGuests = $this->loadGuestsWithoutAddress($searchValue, $weddingId);
-        $hasWithoutAddress = $addressWithoutGuests->guests->isNotEmpty();
-        $includeWithoutAddress = $hasWithoutAddress && $first === 0;
-
-        $data = $query->with(['guests' => function (Relation $q) use ($weddingId, $searchValue) {
-            /** @var Builder<Guest> $guestQuery */
-            $guestQuery = $q->getQuery();
-
-            $this->applyGuestFilters($guestQuery, $weddingId, $searchValue)
-                ->with('companion')
-                ->oldest();
-        }])
-            ->skip($hasWithoutAddress ? max(0, $first - 1) : $first)
-            ->take($includeWithoutAddress ? max(0, $rowsPerPage - 1) : $rowsPerPage)
+        $guests = $guestQuery
+            ->with(['address', 'companion'])
+            ->skip($first)
+            ->take($rowsPerPage)
             ->get();
 
-        if ($includeWithoutAddress) {
-            $data->prepend($addressWithoutGuests);
-        }
+        $data = $guests
+            ->groupBy(fn (Guest $guest) => $guest->address_id ?? 'without_address')
+            ->map(function (Collection $guests, string $addressId): Address {
+                if ($addressId === 'without_address') {
+                    return $this->makeAddressWithoutGuests($guests);
+                }
+
+                $address = $guests->first()->address;
+                $address->setRelation('guests', $guests->values());
+
+                return $address;
+            })
+            ->values();
 
         return [
             'data' => $data,
-            'total' => $addressTotal + ($hasWithoutAddress ? 1 : 0),
+            'total' => $total,
             'guest_stats' => $this->getWeddingGuestStats($weddingId),
         ];
     }
 
-    private function loadGuestsWithoutAddress(string $searchValue, string $weddingId): Address
+    /**
+     * @param  Collection<int, Guest>  $guests
+     */
+    private function makeAddressWithoutGuests(Collection $guests): Address
     {
-        $guestsWithoutAddress = Guest::query()
-            ->where('wedding_id', $weddingId)
-            ->whereNull(['address_id', 'main_guest_id'])->with('companion')
-            ->tableSearch($searchValue)
-            ->oldest()
-            ->get();
-
         $addressWithoutGuests = new Address;
         $addressWithoutGuests->setAttribute('city', 'Brak adresu');
         $addressWithoutGuests->setAttribute('empty_address', true);
-        $addressWithoutGuests->setRelation('guests', $guestsWithoutAddress);
+        $addressWithoutGuests->setRelation('guests', $guests->values());
 
         return $addressWithoutGuests;
     }
