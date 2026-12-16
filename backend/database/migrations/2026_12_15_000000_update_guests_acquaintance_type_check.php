@@ -23,42 +23,6 @@ return new class extends Migration
         $this->replaceAcquaintanceTypeCheckConstraint($allowedValues);
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        if (! $this->usingPostgres()) {
-            return;
-        }
-
-        $legacyMapping = [
-            'parents' => 'close_family',
-            'grandparents' => 'close_family',
-            'siblings' => 'close_family',
-            'godparents' => 'close_family',
-            'colleague' => 'close_friend',
-            'family_friend' => 'close_friend',
-            'vendor' => 'distant_friend',
-        ];
-
-        foreach ($legacyMapping as $newValue => $legacyValue) {
-            DB::table('guests')
-                ->where('acquaintance_type', $newValue)
-                ->update(['acquaintance_type' => $legacyValue]);
-        }
-
-        $this->replaceAcquaintanceTypeCheckConstraint([
-            'witness',
-            'close_family',
-            'distant_family',
-            'close_friend',
-            'distant_friend',
-            'neighbor',
-            'plus_one',
-        ]);
-    }
-
     private function usingPostgres(): bool
     {
         return DB::connection()->getDriverName() === 'pgsql';

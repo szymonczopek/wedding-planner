@@ -8,7 +8,7 @@ enum AcquaintanceTypesEnum: string
     case PARENTS = 'parents';
     case GRANDPARENTS = 'grandparents';
     case SIBLINGS = 'siblings';
-    case GODPARENTS = 'godparents';
+    case GODPARENT = 'godparent';
     case CLOSE_FAMILY = 'close_family';
     case DISTANT_FAMILY = 'distant_family';
     case CLOSE_FRIEND = 'close_friend';
@@ -26,12 +26,12 @@ enum AcquaintanceTypesEnum: string
             self::PARENTS => 'Rodzice',
             self::GRANDPARENTS => 'Dziadkowie',
             self::SIBLINGS => 'Rodzeństwo',
-            self::GODPARENTS => 'Rodzice chrzestni',
+            self::GODPARENT => 'Rodzic chrzestny',
             self::CLOSE_FAMILY => 'Bliska rodzina',
             self::DISTANT_FAMILY => 'Daleka rodzina',
             self::CLOSE_FRIEND => 'Bliski znajomy',
             self::DISTANT_FRIEND => 'Daleki znajomy',
-            self::COLLEAGUE => 'Znajomy z pracy / studiów',
+            self::COLLEAGUE => 'Znajomy z pracy',
             self::NEIGHBOR => 'Sąsiad',
             self::FAMILY_FRIEND => 'Znajomy rodziców',
             self::PLUS_ONE => 'Osoba towarzysząca',

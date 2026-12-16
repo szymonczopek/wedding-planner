@@ -3,15 +3,16 @@ export const acquaintanceTypes = [
   { label: 'Rodzice', value: 'parents' },
   { label: 'Dziadkowie', value: 'grandparents' },
   { label: 'Rodzeństwo', value: 'siblings' },
-  { label: 'Rodzice chrzestni', value: 'godparents' },
+  { label: 'Rodzic chrzestny', value: 'godparent' },
   { label: 'Bliska rodzina', value: 'close_family' },
   { label: 'Daleka rodzina', value: 'distant_family' },
   { label: 'Bliski znajomy', value: 'close_friend' },
   { label: 'Daleki znajomy', value: 'distant_friend' },
-  { label: 'Znajomy z pracy / studiów', value: 'colleague' },
+  { label: 'Znajomy z pracy', value: 'colleague' },
   { label: 'Znajomy rodziców', value: 'family_friend' },
   { label: 'Sąsiad', value: 'neighbor' },
   { label: 'Obsługa / Usługodawca', value: 'vendor' },
+  {label: 'Osoba towarzysząca', value: 'plus_one'},
 ];
 
 export const diets = [
