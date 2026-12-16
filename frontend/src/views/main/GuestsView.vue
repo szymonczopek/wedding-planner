@@ -18,6 +18,7 @@ import {
   optionLabel,
 } from '../../constants/guests.js'
 import {useGuest} from '../../composables/useGuest.js'
+import Card from "primevue/card";
 
 const {addressesTable, guestsTable, switchGuestToggle} = useGuest()
 
@@ -31,6 +32,7 @@ const searchValue = ref('');
 const pendingGuestIds = reactive(new Set())
 const toggleError = ref('')
 const loadError = ref('')
+const guestStats = ref({});
 let debounceTimer = null;
 
 const addressPagination = reactive({first: 0, rowsPerPage: 10, total: 0})
@@ -186,6 +188,7 @@ async function loadGuests() {
 
     tableData.value = response.data
     state.total = response.total
+    guestStats.value = response.guestStats
     loadError.value = ''
   } catch (e) {
     if (token !== requestToken) {
@@ -217,40 +220,6 @@ function onGroupChange(value) {
   loadGuests()
 }
 
-function updateGuestInCollection(guests, guestId, updatedGuest) {
-  for (const guest of guests ?? []) {
-    if (guest.id === guestId) {
-      Object.assign(guest, updatedGuest)
-      return true
-    }
-
-    const companion = Array.isArray(guest.companion)
-      ? guest.companion[0]
-      : guest.companion
-
-    if (companion?.id === guestId) {
-      Object.assign(companion, updatedGuest)
-      return true
-    }
-  }
-
-  return false
-}
-
-function applyGuestUpdate(updatedGuest) {
-  if (groupByAddress.value) {
-    for (const address of tableData.value) {
-      if (updateGuestInCollection(address.guests, updatedGuest.id, updatedGuest)) {
-        return true
-      }
-    }
-
-    return false
-  }
-
-  return updateGuestInCollection(tableData.value, updatedGuest.id, updatedGuest)
-}
-
 async function toggleChange(guestId, toggleName, toggleValue) {
   if (pendingGuestIds.has(guestId)) {
     return
@@ -260,11 +229,9 @@ async function toggleChange(guestId, toggleName, toggleValue) {
   toggleError.value = ''
 
   try {
-    const updatedGuest = await switchGuestToggle(guestId, toggleName, toggleValue)
+    await switchGuestToggle(guestId, toggleName, toggleValue)
 
-    if (!applyGuestUpdate(updatedGuest)) {
-      await loadGuests()
-    }
+    await loadGuests()
   } catch (e) {
     toggleError.value = getErrorMessage(e)
   } finally {
@@ -308,7 +275,21 @@ onMounted(loadGuests)
 
 <template>
   <div>
-    <div class="flex items-center justify-end">
+    <div class="flex items-center justify-between">
+      <div class="flex">
+        <Card>
+          <template #content>Wszyscy goście: {{guestStats.all_guests}}</template>
+        </Card>
+        <Card>
+          <template #content>Zaproszenia przygotowane: {{guestStats.count_invitation_prepared}}</template>
+        </Card>
+        <Card>
+          <template #content>Zaproszenia wysłane: {{guestStats.count_invitation_delivered}}</template>
+        </Card>
+        <Card>
+          <template #content>Potwierdzono: {{guestStats.count_confirmed_attendance}}</template>
+        </Card>
+      </div>
       <Button label="Dodaj gościa" @click="isAddGuestFormOpen = true"/>
     </div>
 
@@ -419,7 +400,7 @@ onMounted(loadGuests)
             </div>
           </template>
         </Column>
-        <Column header="Potwierdził">
+        <Column header="Potwierdzono">
           <template #body="{data}">
             <div class="switch-center">
               <ToggleSwitch
