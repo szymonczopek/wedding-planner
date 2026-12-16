@@ -277,16 +277,16 @@ onMounted(loadGuests)
   <div>
     <div class="flex items-center justify-between">
       <div class="flex">
-        <Card>
+        <Card class="counter">
           <template #content>Wszyscy goście: {{guestStats.all_guests}}</template>
         </Card>
-        <Card>
+        <Card class="counter">
           <template #content>Zaproszenia przygotowane: {{guestStats.count_invitation_prepared}}</template>
         </Card>
-        <Card>
+        <Card class="counter">
           <template #content>Zaproszenia wysłane: {{guestStats.count_invitation_delivered}}</template>
         </Card>
-        <Card>
+        <Card class="counter">
           <template #content>Potwierdzono: {{guestStats.count_confirmed_attendance}}</template>
         </Card>
       </div>
@@ -443,6 +443,9 @@ onMounted(loadGuests)
     justify-content: center;
   }
 
+  .counter {
+    margin-right: 1rem;
+  }
   .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider),
   .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked:not(.p-disabled):hover .p-toggleswitch-slider){
     background: #6ba302;
