@@ -277,6 +277,7 @@ class GuestService
             ->selectRaw('COUNT(CASE WHEN invitation_prepared THEN 1 END) as count_invitation_prepared')
             ->selectRaw('COUNT(CASE WHEN invitation_delivered THEN 1 END) as count_invitation_delivered')
             ->selectRaw('COUNT(CASE WHEN confirmed_attendance THEN 1 END) as count_confirmed_attendance')
+            ->selectRaw('COUNT(CASE WHEN child THEN 1 END) as count_children')
             ->first();
 
         return GuestStatsDTO::fromRow($row);

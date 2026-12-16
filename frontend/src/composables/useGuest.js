@@ -6,6 +6,7 @@ function emptyGuestStats() {
     count_invitation_prepared: 0,
     count_invitation_delivered: 0,
     count_confirmed_attendance: 0,
+    count_children: 0,
   }
 }
 

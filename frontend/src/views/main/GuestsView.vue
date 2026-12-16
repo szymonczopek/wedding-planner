@@ -42,7 +42,7 @@ const pagination = computed(() =>
   groupByAddress.value ? addressPagination : guestPagination,
 )
 
-function formatAddress(address) {
+function formatAddress(address, joinCounters) {
   const parts = []
 
   if (address.street) {
@@ -57,8 +57,12 @@ function formatAddress(address) {
 
   if(address.district) parts.push('powiat ' + address.district)
 
-  const pluralOrSingle = address.guests.length === 1 ? 'gość' : 'gości'
-  const counter = ' (' + address.guests.length + pluralOrSingle + ')'
+  let counter = ''
+
+  if(joinCounters) {
+    const pluralOrSingle = address.guests.length === 1 ? 'gość' : 'gości'
+    counter = ' (' + address.guests.length + pluralOrSingle + ')'
+  }
 
   return parts.filter(Boolean).join(', ') + counter
 }
@@ -69,7 +73,7 @@ function guestFullName(guest) {
 
 function flattenAddresses(addresses) {
   return addresses.flatMap((address) => {
-    const flatAddress = formatAddress(address)
+    const flatAddress = formatAddress(address, true)
 
     return (address.guests ?? []).flatMap((guest) => {
       const fullName = guestFullName(guest)
@@ -115,7 +119,7 @@ function flattenAddresses(addresses) {
 
 function flattenGuests(guestsList) {
   return guestsList.flatMap((guest) => {
-    const flatAddress = guest.address ? formatAddress(guest.address) : ''
+    const flatAddress = guest.address ? formatAddress(guest.address, false) : ''
     const fullName = guestFullName(guest)
     const mainRow = {
       ...guest,
@@ -288,6 +292,9 @@ onMounted(loadGuests)
         </Card>
         <Card class="counter">
           <template #content>Potwierdzono: {{guestStats.count_confirmed_attendance}}</template>
+        </Card>
+        <Card class="counter">
+          <template #content>Dzieci: {{guestStats.count_children}}</template>
         </Card>
       </div>
       <Button label="Dodaj gościa" @click="isAddGuestFormOpen = true"/>
