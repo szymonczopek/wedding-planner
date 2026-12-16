@@ -37,6 +37,7 @@ const pagination = computed(() =>
 )
 
 function formatAddress(address) {
+  console.log()
   const parts = []
 
   if (address.street) {
@@ -51,7 +52,10 @@ function formatAddress(address) {
 
   if(address.district) parts.push('powiat ' + address.district)
 
-  return parts.filter(Boolean).join(', ')
+  const pluralOrSingle = address.guests.length === 1 ? 'gość' : 'gości'
+  const counter = ' (' + address.guests.length + pluralOrSingle + ')'
+
+  return parts.filter(Boolean).join(', ') + counter
 }
 
 function guestFullName(guest) {
@@ -208,6 +212,10 @@ function onGroupChange(value) {
   loadGuests()
 }
 
+function toggleChange(value) {
+
+}
+
 function onCreated() {
   pagination.value.first = 0
   loadGuests()
@@ -276,7 +284,7 @@ onMounted(loadGuests)
           v-model:expandedRowGroups="expandedRowGroups"
           :expandableRowGroups="groupByAddress"
           row-hover
-          :rowClass="(data) => (data.is_companion ? 'guest-row companion-row cursor-pointer' : 'guest-row cursor-pointer')"
+          :rowClass="(data) => data.is_companion ? 'guest-row cursor-pointer companion-row' : 'guest-row cursor-pointer'"
           @row-click="openEditGuest"
      >
         <Column header="Gość">
@@ -329,27 +337,36 @@ onMounted(loadGuests)
           </template>
         </Column>
         <Column header="Zaproszenie przygotowane">
-          <template #body="{data}">
-            <Tag
-                :value="boolLabel(data.invitation_prepared)"
-                :severity="data.invitation_prepared ? 'success' : 'secondary'"
-            />
+          <template #body="{ data }">
+            <div class="switch-center">
+              <ToggleSwitch
+                v-model="data.invitation_prepared"
+                inputId="invitation_prepared"
+                @update:model-value="toggleChange"
+              />
+            </div>
           </template>
         </Column>
         <Column header="Zaproszenie wysłane">
           <template #body="{data}">
-            <Tag
-                :value="boolLabel(data.invitation_delivered)"
-                :severity="data.invitation_delivered ? 'success' : 'secondary'"
-            />
+            <div class="switch-center">
+              <ToggleSwitch
+                  v-model="data.invitation_delivered"
+                  inputId="invitation_delivered"
+                  @update:model-value="toggleChange"
+              />
+            </div>
           </template>
         </Column>
         <Column header="Potwierdził">
           <template #body="{data}">
-            <Tag
-                :value="boolLabel(data.confirmed_attendance)"
-                :severity="data.confirmed_attendance ? 'success' : 'secondary'"
-            />
+            <div class="switch-center">
+              <ToggleSwitch
+                  v-model="data.confirmed_attendance"
+                  inputId="confirmed_attendance"
+                  @update:model-value="toggleChange"
+              />
+            </div>
           </template>
         </Column>
         <template #empty>Brak gości</template>
@@ -363,7 +380,7 @@ onMounted(loadGuests)
           :first="pagination.first"
           :rows="pagination.rowsPerPage"
           :totalRecords="pagination.total"
-          :rowsPerPageOptions="[5, 10, 20, 50]"
+          :rowsPerPageOptions="[10, 20, 50, 100, 200]"
           template="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
           currentPageReportTemplate="{first}–{last} z {totalRecords}"
           @page="onPageChange"
@@ -373,6 +390,16 @@ onMounted(loadGuests)
 </template>
 
 <style scoped>
+  .switch-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider),
+  .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked:not(.p-disabled):hover .p-toggleswitch-slider){
+    background: #6ba302;
+  }
+
   .table {
     color: white;
     width: 100%;
@@ -389,7 +416,8 @@ onMounted(loadGuests)
     background: rgba(255, 255, 255, 0.04);
   }
 
-  .guest-table :deep(.guest-row) > td:first-child {
+  .guest-table :deep(.guest-row) > td:first-child,
+  .guest-table :deep(.p-datatable-thead > tr:first-child > th:first-child){
     padding-left: 5rem;
   }
 
