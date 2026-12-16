@@ -37,6 +37,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/list', [GuestController::class, 'list']);
         Route::post('/', [GuestController::class, 'create']);
         Route::patch('/{guest}', [GuestController::class, 'update']);
+        Route::patch('/{guest}/switch-toggle', [GuestController::class, 'switchToggle']);
     });
 
     Route::get('/addresses/search', [AddressController::class, 'search']);

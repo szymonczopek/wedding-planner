@@ -6,6 +6,7 @@ use App\DTO\Address\CreateAddressDTO;
 use App\DTO\Guest\CreateGuestDTO;
 use App\DTO\Guest\GuestStatsDTO;
 use App\DTO\Guest\UpdateGuestDTO;
+use App\Enums\GuestToggleField;
 use App\Http\Requests\Guest\CreateGuestFormRequest;
 use App\Http\Requests\Guest\ListGuestsFormRequest;
 use App\Http\Requests\Guest\UpdateGuestFormRequest;
@@ -279,5 +280,13 @@ class GuestService
             ->first();
 
         return GuestStatsDTO::fromRow($row);
+    }
+
+    public function switchGuestToggle(Guest $guest, GuestToggleField $field, bool $value): Guest
+    {
+        $guest->fill([$field->value => $value]);
+        $guest->save();
+
+        return $guest->refresh();
     }
 }

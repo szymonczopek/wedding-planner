@@ -8,6 +8,7 @@ import Tag from 'primevue/tag'
 import ToggleSwitch from 'primevue/toggleswitch'
 import GuestForm from '../../components/forms/GuestForm.vue'
 import InputText from 'primevue/inputtext';
+import {getErrorMessage} from '../../api/errors.js'
 import {
   acquaintanceTypes,
   acquaintanceTypeSeverities,
@@ -18,7 +19,7 @@ import {
 } from '../../constants/guests.js'
 import {useGuest} from '../../composables/useGuest.js'
 
-const {addressesTable, guestsTable} = useGuest()
+const {addressesTable, guestsTable, switchGuestToggle} = useGuest()
 
 const isAddGuestFormOpen = ref(false)
 const isEditGuestFormOpen = ref(false)
@@ -27,6 +28,9 @@ const expandedRowGroups = ref([])
 const groupByAddress = ref(true)
 const selectedGuest = ref(null)
 const searchValue = ref('');
+const pendingGuestIds = reactive(new Set())
+const toggleError = ref('')
+const loadError = ref('')
 let debounceTimer = null;
 
 const addressPagination = reactive({first: 0, rowsPerPage: 10, total: 0})
@@ -37,7 +41,6 @@ const pagination = computed(() =>
 )
 
 function formatAddress(address) {
-  console.log()
   const parts = []
 
   if (address.street) {
@@ -183,6 +186,7 @@ async function loadGuests() {
 
     tableData.value = response.data
     state.total = response.total
+    loadError.value = ''
   } catch (e) {
     if (token !== requestToken) {
       return
@@ -190,6 +194,7 @@ async function loadGuests() {
 
     tableData.value = []
     state.total = 0
+    loadError.value = getErrorMessage(e)
   }
 
   expandedRowGroups.value = groupByAddress.value
@@ -212,8 +217,59 @@ function onGroupChange(value) {
   loadGuests()
 }
 
-function toggleChange(value) {
+function updateGuestInCollection(guests, guestId, updatedGuest) {
+  for (const guest of guests ?? []) {
+    if (guest.id === guestId) {
+      Object.assign(guest, updatedGuest)
+      return true
+    }
 
+    const companion = Array.isArray(guest.companion)
+      ? guest.companion[0]
+      : guest.companion
+
+    if (companion?.id === guestId) {
+      Object.assign(companion, updatedGuest)
+      return true
+    }
+  }
+
+  return false
+}
+
+function applyGuestUpdate(updatedGuest) {
+  if (groupByAddress.value) {
+    for (const address of tableData.value) {
+      if (updateGuestInCollection(address.guests, updatedGuest.id, updatedGuest)) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  return updateGuestInCollection(tableData.value, updatedGuest.id, updatedGuest)
+}
+
+async function toggleChange(guestId, toggleName, toggleValue) {
+  if (pendingGuestIds.has(guestId)) {
+    return
+  }
+
+  pendingGuestIds.add(guestId)
+  toggleError.value = ''
+
+  try {
+    const updatedGuest = await switchGuestToggle(guestId, toggleName, toggleValue)
+
+    if (!applyGuestUpdate(updatedGuest)) {
+      await loadGuests()
+    }
+  } catch (e) {
+    toggleError.value = getErrorMessage(e)
+  } finally {
+    pendingGuestIds.delete(guestId)
+  }
 }
 
 function onCreated() {
@@ -264,6 +320,9 @@ onMounted(loadGuests)
     />
 
     <div class="mt-6 table">
+      <p v-if="toggleError || loadError" class="load-error">
+        {{ toggleError || loadError }}
+      </p>
       <div class="flex justify-between m-5">
         <div class="flex items-center gap-2">
           <ToggleSwitch
@@ -340,9 +399,10 @@ onMounted(loadGuests)
           <template #body="{ data }">
             <div class="switch-center">
               <ToggleSwitch
-                v-model="data.invitation_prepared"
-                inputId="invitation_prepared"
-                @update:model-value="toggleChange"
+                :model-value="data.invitation_prepared"
+                :input-id="`invitation_prepared_${data.id}`"
+                :disabled="pendingGuestIds.has(data.id)"
+                @update:model-value="(value) => toggleChange(data.id, 'invitation_prepared', value)"
               />
             </div>
           </template>
@@ -351,9 +411,10 @@ onMounted(loadGuests)
           <template #body="{data}">
             <div class="switch-center">
               <ToggleSwitch
-                  v-model="data.invitation_delivered"
-                  inputId="invitation_delivered"
-                  @update:model-value="toggleChange"
+                  :model-value="data.invitation_delivered"
+                  :input-id="`invitation_delivered_${data.id}`"
+                  :disabled="pendingGuestIds.has(data.id)"
+                  @update:model-value="(value) => toggleChange(data.id, 'invitation_delivered', value)"
               />
             </div>
           </template>
@@ -362,9 +423,10 @@ onMounted(loadGuests)
           <template #body="{data}">
             <div class="switch-center">
               <ToggleSwitch
-                  v-model="data.confirmed_attendance"
-                  inputId="confirmed_attendance"
-                  @update:model-value="toggleChange"
+                  :model-value="data.confirmed_attendance"
+                  :input-id="`confirmed_attendance_${data.id}`"
+                  :disabled="pendingGuestIds.has(data.id)"
+                  @update:model-value="(value) => toggleChange(data.id, 'confirmed_attendance', value)"
               />
             </div>
           </template>
@@ -390,6 +452,11 @@ onMounted(loadGuests)
 </template>
 
 <style scoped>
+  .load-error {
+    padding: 1rem 1.25rem 0;
+    color: #fca5a5;
+  }
+
   .switch-center {
     display: flex;
     justify-content: center;

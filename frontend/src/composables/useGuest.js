@@ -56,5 +56,14 @@ export function useGuest() {
     }
   }
 
-  return { searchAddresses, searchPolishAddresses, fetchGuestsList, addressesTable, guestsTable }
+  async function switchGuestToggle(guestId, toggleName, toggleValue) {
+    const { data } = await api.patch(`/guests/${guestId}/switch-toggle`, {
+      toggle_name: toggleName,
+      value: toggleValue,
+    })
+
+    return data
+  }
+
+  return { searchAddresses, searchPolishAddresses, fetchGuestsList, addressesTable, guestsTable, switchGuestToggle }
 }

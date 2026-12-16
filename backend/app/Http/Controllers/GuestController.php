@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GuestToggleField;
 use App\Http\Requests\Guest\CreateGuestFormRequest;
 use App\Http\Requests\Guest\ListGuestsFormRequest;
+use App\Http\Requests\Guest\SwitchGuestToggleFormRequest;
 use App\Http\Requests\Guest\UpdateGuestFormRequest;
 use App\Models\Guest;
 use App\Services\Guest\GuestService;
@@ -402,5 +404,65 @@ class GuestController extends Controller
         Gate::authorize('update', $guest);
 
         return response()->json($this->guestService->updateGuest($guest, $request));
+    }
+
+    #[OA\Patch(
+        path: '/api/guests/switch-toggle/{guest}',
+        summary: 'Przełącz flagę gościa',
+        security: [['sanctum' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['toggle_name', 'value'],
+                properties: [
+                    new OA\Property(
+                        property: 'toggle_name',
+                        type: 'string',
+                        enum: [
+                            'invitation_prepared',
+                            'invitation_delivered',
+                            'confirmed_attendance',
+                        ],
+                    ),
+                    new OA\Property(property: 'value', type: 'boolean'),
+                ],
+            ),
+        ),
+        tags: ['Guest'],
+        parameters: [
+            new OA\Parameter(name: 'guest', in: 'path', required: true, schema: new OA\Schema(type: 'string', format: 'uuid')),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Zaktualizowano flagę gościa',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'id', type: 'string', format: 'uuid'),
+                        new OA\Property(property: 'invitation_prepared', type: 'boolean'),
+                        new OA\Property(property: 'invitation_delivered', type: 'boolean'),
+                        new OA\Property(property: 'confirmed_attendance', type: 'boolean'),
+                    ],
+                ),
+            ),
+            new OA\Response(response: 401, description: 'Brak autoryzacji'),
+            new OA\Response(response: 403, description: 'Brak dostępu do wesela'),
+            new OA\Response(response: 404, description: 'Nie znaleziono gościa'),
+            new OA\Response(response: 422, description: 'Błąd walidacji'),
+        ],
+    )]
+    public function switchToggle(SwitchGuestToggleFormRequest $request, Guest $guest): JsonResponse
+    {
+        Gate::authorize('update', $guest);
+
+        $data = $request->validated();
+
+        $guest = $this->guestService->switchGuestToggle(
+            $guest,
+            GuestToggleField::from($data['toggle_name']),
+            (bool) $data['value'],
+        );
+
+        return response()->json($guest);
     }
 }
