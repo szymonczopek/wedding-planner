@@ -213,12 +213,6 @@ async function searchAddress(event) {
   const query = (event?.query ?? '').trim()
   lastAddressQuery = query
 
-  if (query.length < 2) {
-    addressSuggestions.value = []
-    isSearchingAddress.value = false
-    return
-  }
-
   isSearchingAddress.value = true
 
   try {
@@ -640,6 +634,7 @@ watch(
                     dataKey="id"
                     :delay="300"
                     :minLength="2"
+                    completeOnFocus
                     :loading="isSearchingAddress"
                     showClear
                     placeholder="Wybierz adres"

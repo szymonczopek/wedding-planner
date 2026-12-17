@@ -455,7 +455,7 @@ onMounted(loadGuests)
   }
   .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked .p-toggleswitch-slider),
   .guest-table :deep(.p-toggleswitch.p-toggleswitch-checked:not(.p-disabled):hover .p-toggleswitch-slider){
-    background: #6ba302;
+    background: #2e8a00;
   }
 
   .table {

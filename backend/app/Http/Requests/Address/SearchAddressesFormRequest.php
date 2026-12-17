@@ -15,7 +15,7 @@ class SearchAddressesFormRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'q' => ['required', 'string', 'min:2', 'max:255'],
+            'q' => ['nullable', 'string', 'max:255'],
         ];
     }
 

@@ -13,7 +13,7 @@ function emptyGuestStats() {
 export function useGuest() {
   async function searchAddresses(query) {
     const { data } = await api.get('/addresses/search', {
-      params: { q: query },
+      params: { q: query ?? null },
     })
 
     return data ?? []

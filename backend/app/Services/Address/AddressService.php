@@ -11,7 +11,7 @@ class AddressService
     /**
      * @return Collection<int, Address>
      */
-    public function searchForWedding(string $query): Collection
+    public function searchForWedding(?string $query): Collection
     {
         $terms = preg_split('/\s+/', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
