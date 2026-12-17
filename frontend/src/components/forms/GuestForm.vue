@@ -324,7 +324,7 @@ async function loadGuests() {
   }
 }
 
-async function submitGuest() {
+async function submitGuest(keepOpen = false) {
   errors.value = {}
 
   if (isCompanion.value) {
@@ -392,8 +392,13 @@ async function submitGuest() {
       emit('created')
     }
 
-    emit('update:visible', false)
-    await loadGuests()
+    if (keepOpen && !isEdit.value) {
+      resetForm()
+      await loadGuests()
+    } else {
+      emit('update:visible', false)
+      await loadGuests()
+    }
   } catch (e) {
     errors.value = getValidationErrors(e)
   } finally {
@@ -746,6 +751,13 @@ watch(
       <div class="modal-actions">
         <Button type="button" label="Anuluj" severity="secondary" text @click="closeModal"/>
         <Button type="submit" :label="isEdit ? 'Zapisz' : 'Dodaj'" :loading="isSubmitting"/>
+        <Button
+            type="button"
+            v-if="!isEdit"
+            label="Dodaj i dodaj kolejnego"
+            :loading="isSubmitting"
+            @click="submitGuest(true)"
+        />
       </div>
     </form>
   </Dialog>
