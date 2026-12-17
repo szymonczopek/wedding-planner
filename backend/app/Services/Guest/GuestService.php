@@ -229,7 +229,8 @@ class GuestService
         $total = $query->count();
 
         $data = $query->with(['address', 'companion'])
-            ->oldest()
+            ->orderByRaw('LOWER(surname) ASC, surname ASC')
+            ->orderByRaw('LOWER(name) ASC, name ASC')
             ->skip($first)
             ->take($rowsPerPage)
             ->get();
